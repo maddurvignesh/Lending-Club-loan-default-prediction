@@ -1,0 +1,166 @@
+{
+  "keras_model": {
+    "at_threshold_0.5": {
+      "threshold": 0.5,
+      "accuracy": 0.6748434237995825,
+      "precision": 0.24267100977198697,
+      "recall": 0.48534201954397393,
+      "f1": 0.32356134636264927,
+      "roc_auc": 0.6598368703728821,
+      "confusion_matrix": [
+        [
+          1144,
+          465
+        ],
+        [
+          158,
+          149
+        ]
+      ]
+    },
+    "best_f1_threshold_from_validation": 0.5300000000000001,
+    "at_best_f1_threshold": {
+      "threshold": 0.5300000000000001,
+      "accuracy": 0.7061586638830898,
+      "precision": 0.25572519083969464,
+      "recall": 0.4364820846905538,
+      "f1": 0.32250300842358604,
+      "roc_auc": 0.6598368703728821,
+      "confusion_matrix": [
+        [
+          1219,
+          390
+        ],
+        [
+          173,
+          134
+        ]
+      ]
+    }
+  },
+  "logistic_regression_baseline_at_0.5": {
+    "threshold": 0.5,
+    "accuracy": 0.6555323590814196,
+    "precision": 0.24158125915080528,
+    "recall": 0.5374592833876222,
+    "f1": 0.3333333333333333,
+    "roc_auc": 0.6721292890358185,
+    "confusion_matrix": [
+      [
+        1091,
+        518
+      ],
+      [
+        142,
+        165
+      ]
+    ]
+  },
+  "majority_class_baseline_accuracy": 0.8397703549060542,
+  "splits": {
+    "train": 6512,
+    "validation": 1150,
+    "test": 1916
+  },
+  "dropped_correlated_features": [
+    "fico"
+  ],
+  "correlated_pairs_above_threshold": [
+    {
+      "feature_a": "int.rate",
+      "feature_b": "fico",
+      "correlation": -0.7085616571988314
+    }
+  ],
+  "outlier_caps_99th_percentile": {
+    "revol.bal": 164263.28000000017,
+    "inq.last.6mths": 9.0,
+    "delinq.2yrs": 2.0,
+    "pub.rec": 1.0,
+    "days.with.cr.line": 13020.0370863
+  },
+  "purpose_categories": [
+    "all_other",
+    "credit_card",
+    "debt_consolidation",
+    "educational",
+    "home_improvement",
+    "major_purchase",
+    "small_business"
+  ],
+  "feature_names": [
+    "credit.policy",
+    "int.rate",
+    "installment",
+    "log.annual.inc",
+    "dti",
+    "revol.util",
+    "inq.last.6mths",
+    "delinq.2yrs",
+    "pub.rec",
+    "installment_to_income_ratio",
+    "credit_line_years",
+    "log_revol_bal",
+    "purpose_all_other",
+    "purpose_credit_card",
+    "purpose_debt_consolidation",
+    "purpose_educational",
+    "purpose_home_improvement",
+    "purpose_major_purchase",
+    "purpose_small_business"
+  ],
+  "n_features_used": 19,
+  "epochs_trained": 49,
+  "top_permutation_features": [
+    {
+      "feature": "int.rate",
+      "auc_drop_mean": 0.018934414116036892,
+      "auc_drop_std": 0.00520989627911924
+    },
+    {
+      "feature": "inq.last.6mths",
+      "auc_drop_mean": 0.017500501049673645,
+      "auc_drop_std": 0.007249757992242842
+    },
+    {
+      "feature": "credit.policy",
+      "auc_drop_mean": 0.01538698242580907,
+      "auc_drop_std": 0.002323847180398856
+    },
+    {
+      "feature": "log.annual.inc",
+      "auc_drop_mean": 0.012618758894896897,
+      "auc_drop_std": 0.005009097001618344
+    },
+    {
+      "feature": "revol.util",
+      "auc_drop_mean": 0.012063251701038235,
+      "auc_drop_std": 0.007283377093955745
+    },
+    {
+      "feature": "purpose_small_business",
+      "auc_drop_mean": 0.006815895117650394,
+      "auc_drop_std": 0.0024400207118403534
+    },
+    {
+      "feature": "pub.rec",
+      "auc_drop_mean": 0.0038326757267244105,
+      "auc_drop_std": 0.002505124617061319
+    },
+    {
+      "feature": "purpose_credit_card",
+      "auc_drop_mean": 0.0032306063409606846,
+      "auc_drop_std": 0.0029814147607307964
+    },
+    {
+      "feature": "log_revol_bal",
+      "auc_drop_mean": 0.0031212864121400673,
+      "auc_drop_std": 0.002383147895811632
+    },
+    {
+      "feature": "purpose_educational",
+      "auc_drop_mean": 0.0010150557835302497,
+      "auc_drop_std": 0.0014634075267155688
+    }
+  ]
+}
