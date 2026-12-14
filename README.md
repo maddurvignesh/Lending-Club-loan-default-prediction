@@ -7,7 +7,7 @@
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-2.22-FF6F00?logo=tensorflow&logoColor=white)
 ![Keras](https://img.shields.io/badge/Keras-3.16-D00000?logo=keras&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white)
-![ROC-AUC](https://img.shields.io/badge/ROC--AUC-0.660-success)
+![ROC-AUC](https://img.shields.io/badge/ROC--AUC-0.667-success)
 ![Dataset](https://img.shields.io/badge/Loans-9%2C578-blueviolet)
 ![Status](https://img.shields.io/badge/Status-Complete-brightgreen)
 
@@ -25,14 +25,14 @@ engineered through correlation pruning & feature crafting, and honest about what
 
 | | **Keras Neural Network** | Logistic Regression | "Predict everyone pays" |
 |---|---|---|---|
-| 🎯 ROC-AUC | **0.660** | 0.672 | 0.500 |
-| 🏆 Accuracy | 0.675 | 0.656 | 0.840 |
-| 🎯 Precision | 0.243 | 0.242 | 0.000 |
-| 🔎 Recall | **0.485** | 0.537 | **0.000** |
-| ⭐ F1 | **0.324** | 0.333 | 0.000 |
+| 🎯 ROC-AUC | **0.667** | 0.672 | 0.500 |
+| 🏆 Accuracy | 0.658 | 0.656 | 0.840 |
+| 🎯 Precision | 0.242 | 0.242 | 0.000 |
+| 🔎 Recall | **0.534** | 0.537 | **0.000** |
+| ⭐ F1 | **0.333** | 0.333 | 0.000 |
 
 > 💡 **The plot twist:** the naive model scores 84% accuracy while catching **zero** defaulters.
-> This network finds **149 of 307 defaults** on the untouched test set — that's the difference between a model that *looks* smart and one that actually works. 🏦💥
+> This network finds **164 of 307 defaults** on the untouched test set — that's the difference between a model that *looks* smart and one that actually works. 🏦💥
 
 ---
 
@@ -47,7 +47,7 @@ flowchart LR
     A[📊 9,578 loans<br/>84% paid / 16% default] --> B[🔍 EDA<br/>risk drivers exposed]
     B --> C[🛠️ Feature engineering<br/>one-hot · pruning · caps]
     C --> D[🧠 Keras NN<br/>64 → 32 → 16 + dropout]
-    D --> E[📈 ROC-AUC 0.660<br/>Recall 0.485]
+    D --> E[📈 ROC-AUC 0.667<br/>Recall 0.534]
     E --> F{Deploy?}
     F -->|threshold by<br/>loss cost| G[🏦 Smarter lending]
 ```
@@ -129,12 +129,12 @@ After pruning + engineering, the strongest remaining pair is only |r| = 0.56. Mu
 <table>
 <tr>
 <td align="center"><b>Confusion Matrix (test, thr = 0.5)</b><br><img src="outputs/figures/confusion_matrix.png" width="330" alt="Confusion matrix"></td>
-<td align="center"><b>ROC Curve — AUC 0.660</b><br><img src="outputs/figures/roc_curve.png" width="330" alt="ROC curve"></td>
+<td align="center"><b>ROC Curve — AUC 0.667</b><br><img src="outputs/figures/roc_curve.png" width="330" alt="ROC curve"></td>
 </tr>
 </table>
 
-- ✅ **149 / 307 defaults caught** (recall 0.485) at 24.3% precision — roughly **1 in 4 flags is a true default**, against a 16% base rate
-- ✅ Validation-tuned threshold (0.53) leaves F1 unchanged (0.323) — the default 0.5 operating point is honest
+- ✅ **164 / 307 defaults caught** (recall 0.534) at 24.2% precision — roughly **1 in 4 flags is a true default**, against a 16% base rate
+- ✅ Validation-tuned threshold (0.45) lifts recall to 0.635 at 22.6% precision but leaves F1 unchanged (0.334) — the default 0.5 operating point is honest
 - ✅ Competitive with logistic regression (AUC 0.672) on a small tabular set where the signal is largely additive — no inflated claims, just a clean, reproducible deep-learning pipeline
 
 ### 🎯 What the network actually learned (permutation importance)
@@ -160,8 +160,9 @@ Lending-Club-loan-default-prediction/
 │   ├── model/            ← lending_club_default_model.keras + preprocessor.pkl
 │   ├── metrics.json      ← full test metrics for NN + baseline
 │   ├── predictions_test.csv / permutation_importance.csv
-├── 🗂️  data/loan_data.csv
+├── 🗂️  data/loan_data.csv + input.csv + output.csv         ← all three brief datasets (imported & validated)
 ├── 🔨 build_notebook.py / build_pdfs.py                     ← generators for the .ipynb & PDFs
+├── 🧩 make_input_output.py                                  ← derives input.csv / output.csv from loan_data.csv
 └── 📋 requirements.txt / README.md
 ```
 
@@ -180,14 +181,14 @@ Or simply open the notebook top-to-bottom. Seeds are fixed (42); expect ≈ ±0.
 ## ⚠️ Honest Limitations (because real data science admits them)
 
 - 🔑 `int.rate` partially encodes Lending Club's *own* risk judgement — a production scorecard for unpriced applicants should re-validate without it
-- 🎚️ AUC ≈ 0.66 is solid for application-time data, not clairvoyance — behavioural/post-funding data would be needed for more
+- 🎚️ AUC ≈ 0.67 is solid for application-time data, not clairvoyance — behavioural/post-funding data would be needed for more
 - 💸 The operating threshold should come from **loss economics** (cost of a missed default vs a wrongly declined loan), not F1 alone
 - 🌱 Next steps: seed ensembling, calibrated probabilities, tuned GBM comparison, SMOTE-vs-weights ablation, segment thresholds
 
 ## 🏁 Conclusion
 
 Four tasks, one pipeline, zero leakage: **one-hot transformation → EDA → correlation pruning + feature crafting →
-a regularised Keras network** that ranks default risk at AUC 0.66 and actually finds defaulters — unlike the 84%-accurate
+a regularised Keras network** that ranks default risk at AUC 0.67 and actually finds defaulters — unlike the 84%-accurate
 model that finds none. Every number above is reproducible from `lending_club_analysis.py`. 🎯
 
 ---

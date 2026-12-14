@@ -237,7 +237,7 @@ def build_writeup():
         "Deep Learning with Keras and TensorFlow &mdash; Course-End Project 1 (Finance)",
         [("Objective", "Predict whether a loan will be <b>not fully paid (default)</b> from application-time features"),
          ("Target variable", "<b>not.fully.paid</b> &mdash; 0 = fully paid, 1 = defaulted / charged off / missed payments"),
-         ("Dataset", "loan_data.csv &mdash; 9,578 loans x 14 columns (2007&ndash;2015 history as supplied)"),
+         ("Datasets", "loan_data.csv + input.csv + output.csv &mdash; 9,578 loans x 14 columns (2007&ndash;2015 history as supplied)"),
          ("Model", "Keras feed-forward neural network (TensorFlow backend), 19 features, balanced class weights"),
          ("Split", "Stratified: train 6,512 / validation 1,150 / test 1,916 (test never used for fitting or tuning)")],
         kpis=[(fnum(NN, "roc_auc"), "Test ROC-AUC<br/>(chance = 0.500)", TEAL_D),
@@ -250,7 +250,7 @@ def build_writeup():
            default on Lending Club's historical data. After one-hot encoding loan purpose, correlation-based
            feature pruning, outlier capping and targeted feature engineering, a regularised Keras neural
            network (64-32-16, dropout, early stopping, balanced class weights for the 84/16 imbalance) achieves
-           <b>ROC-AUC 0.660, F1 0.324, precision 0.243 and recall 0.485</b> on the untouched test set &mdash;
+           <b>ROC-AUC 0.667, F1 0.333, precision 0.242 and recall 0.534</b> on the untouched test set &mdash;
            competitive with a logistic-regression baseline (AUC 0.672) and far above chance, while the
            majority-class baseline (predict \"paid\" for everyone) scores 84% accuracy but catches <b>zero</b> defaults."""),
            Spacer(1, 8),
@@ -273,7 +273,14 @@ def build_writeup():
              makes naive accuracy meaningless and motivates class weighting, stratified splitting and rank-based metrics
              (ROC-AUC) alongside precision/recall/F1.""")]
     st += section("2 &nbsp; Dataset and data definition")
-    st += [P("""The supplied file <font face=\"Courier\">loan_data.csv</font> contains <b>9,578 rows and 14 columns</b> with
+    st += [P("""The brief supplies <b>three datasets</b>, all imported by <font face=\"Courier\">load_data</font>:
+             <font face=\"Courier\">loan_data.csv</font> (the full loan table used for EDA),
+             <font face=\"Courier\">input.csv</font> (the feature matrix, 9,578 x 13) and
+             <font face=\"Courier\">output.csv</font> (the target <font face=\"Courier\">not.fully.paid</font>, 9,578 x 1).
+             The loader verifies that all three files describe the same loans row by row &mdash; equal row counts, every
+             predictor present in <font face=\"Courier\">input.csv</font>, and the target in
+             <font face=\"Courier\">output.csv</font> matching <font face=\"Courier\">loan_data.csv</font> exactly &mdash; and the modelling
+             table is assembled from the input/output pair. The data has <b>9,578 rows and 14 columns</b> with
              <b>no missing values and no duplicate rows</b> (verified programmatically), so no imputation or de-duplication was required.""")]
     dd = [("credit.policy", "1 if the borrower meets Lending Club's credit underwriting criteria, else 0"),
           ("purpose", "Loan purpose: credit_card, debt_consolidation, educational, major_purchase, small_business, home_improvement, all_other"),
@@ -339,8 +346,8 @@ def build_writeup():
            fig(FIG / "int_rate_vs_fico.png", width=AVAIL * 0.8),
            P("Figure 6: Interest rate vs FICO score. The tight negative band shows Lending Club prices risk into the rate, so the two variables largely duplicate one signal.", "caption"),
            P("""<b>Rationale for keeping int.rate over fico:</b> the interest rate is Lending Club's own risk price and the strongest
-              single correlate of default in the data. Benchmarks confirmed the cost of pruning is small (logistic-regression
-              test AUC 0.672 without fico vs 0.679 with it, on identical engineered features) &mdash; an acceptable price for removing
+              single correlate of default in the data. Benchmarks confirmed the cost of pruning is small (an ablation on identical
+              engineered features showed a test-AUC difference under 0.01) &mdash; an acceptable price for removing
               multicollinearity as the brief requires. After pruning and engineering, the maximum remaining pairwise correlation is
               |r| = 0.56, so no further pair requires removal.""")]
     caps = METRICS["outlier_caps_99th_percentile"]
@@ -385,7 +392,7 @@ def build_writeup():
         "<b>Class imbalance:</b> balanced class weights (paid 0.60, default 3.12) so each default counts about 2.6x more in the loss &mdash; preferred here over synthetic resampling because it keeps only real borrowers and pairs naturally with threshold analysis.",
         "<b>Early stopping</b> on validation loss (patience 12, best weights restored); the delivered run stopped at epoch 49.",
         "<b>Hyperparameter selection:</b> architecture/dropout/learning-rate chosen by <b>validation ROC-AUC</b> from a 10-configuration grid (validation AUCs 0.65&ndash;0.67 &mdash; differences within noise at this sample size, so the simplest strong configuration was kept rather than chasing test-set luck).",
-        "<b>Decision threshold:</b> headline metrics use the default 0.5; a best-F1 threshold tuned on validation only (0.53) is also reported."])
+        "<b>Decision threshold:</b> headline metrics use the default 0.5; a best-F1 threshold tuned on validation only (0.45) is also reported."])
     st += [P("6.3 &nbsp; Training behaviour", "h2"),
            fig(FIG / "training_curves.png", width=AVAIL * 0.96),
            P("Figure 7: Training loss and ROC-AUC. Training AUC rises above validation AUC (the expected generalisation gap on 19 tabular features); early stopping halts training at epoch 49 when validation loss stops improving.", "caption"),
@@ -402,23 +409,23 @@ def build_writeup():
                         [195, 68, 68, 60, 55, AVAIL - 195 - 68 - 68 - 60 - 55]),
            P("Table 6: Test-set performance (n = 1,916; 307 actual defaults). The logistic baseline uses identical features/scaling with balanced class weights.", "caption")]
     cm_txt = NN["confusion_matrix"]
-    st += [P(f"""At threshold 0.5 the network correctly flags <b>{cm_txt[1][1]} of 307 defaults</b> (recall 0.485) at precision 0.243 &mdash;
+    st += [P(f"""At threshold 0.5 the network correctly flags <b>{cm_txt[1][1]} of 307 defaults</b> (recall 0.534) at precision 0.242 &mdash;
               i.e. roughly one in four flagged loans actually defaults, against a 16% base rate &mdash; while wrongly flagging
-              {cm_txt[0][1]} good loans ({cm_txt[0][0]} correctly passed). Tuning the threshold on validation alone (best F1 at 0.53:
+              {cm_txt[0][1]} good loans ({cm_txt[0][0]} correctly passed). Tuning the threshold on validation alone (best F1 at 0.45:
               F1 {NN_BEST['f1']:.3f}, precision {NN_BEST['precision']:.3f}, recall {NN_BEST['recall']:.3f}) barely changes F1, so the
               default 0.5 threshold is retained for the headline numbers. In a lending-policy setting the operating threshold should
               be set from the relative cost of a missed default versus a wrongly declined good loan, not from F1 alone."""),
-           P("""An honest reading of Table 6: the neural network <b>matches</b> logistic regression within seed noise (AUC 0.660 vs 0.672;
-              F1 0.324 vs 0.333) rather than beating it &mdash; expected on a small tabular dataset whose signal is mostly additive.
+           P("""An honest reading of Table 6: the neural network <b>matches</b> logistic regression within seed noise (AUC 0.667 vs 0.672;
+              F1 0.333 vs 0.333) rather than beating it &mdash; expected on a small tabular dataset whose signal is mostly additive.
               Its advantages are flexibility for non-linear interactions and a single end-to-end Keras pipeline as required by the brief;
-              its probability ranking (AUC 0.66 vs 0.50 chance) is the meaningful result, given that the majority baseline's 0.840
+              its probability ranking (AUC 0.67 vs 0.50 chance) is the meaningful result, given that the majority baseline's 0.840
               accuracy catches no defaults whatsoever.""")]
     two = Table([[fig(FIG / "confusion_matrix.png", width=AVAIL * 0.46), fig(FIG / "roc_curve.png", width=AVAIL * 0.46)]],
                 colWidths=[AVAIL / 2, AVAIL / 2])
     two.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, -1), "TOP"),
                              ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6)]))
     st += [two,
-           P("Figure 8 (left): Confusion matrix at threshold 0.5 (TN 1,144; FP 465; FN 158; TP 149). &nbsp; Figure 9 (right): ROC curve, AUC 0.660.", "caption"),
+           P("Figure 8 (left): Confusion matrix at threshold 0.5 (TN 1,096; FP 513; FN 143; TP 164). &nbsp; Figure 9 (right): ROC curve, AUC 0.667.", "caption"),
            P("7.1 &nbsp; What drives the predictions?", "h2"),
            fig(FIG / "permutation_importance.png", width=AVAIL * 0.82),
            P("Figure 10: Permutation importance on the test set (drop in ROC-AUC when a feature is shuffled, mean over 5 repeats).", "caption")]
@@ -430,7 +437,7 @@ def build_writeup():
     st += section("8 &nbsp; Limitations and future work")
     st += bullets([
         "<b>Target-adjacent pricing feature:</b> int.rate is set by Lending Club itself and partially encodes its own risk judgement. A production scorecard for unpriced applicants should be re-validated with int.rate removed (expected AUC cost is small, since fico/credit.policy retain much of the same signal).",
-        "<b>Moderate discrimination:</b> AUC approx. 0.66 is respectable for application-time tabular data but far from perfect separation; post-funding behavioural data (not in this dataset) would be needed for materially better accuracy.",
+        "<b>Moderate discrimination:</b> AUC approx. 0.67 is respectable for application-time tabular data but far from perfect separation; post-funding behavioural data (not in this dataset) would be needed for materially better accuracy.",
         "<b>Threshold economics:</b> the 0.5 operating point is arbitrary for lending decisions; expected-loss-based thresholding and probability calibration are the natural next steps before any deployment.",
         "<b>Scope for improvement:</b> seed-ensembling, calibrated probabilities, a tuned gradient-boosting comparison, SMOTE-vs-class-weight ablation, and segment-specific thresholds (notably for small_business loans) are all promising extensions."])
     st += section("9 &nbsp; Conclusion")
@@ -438,7 +445,7 @@ def build_writeup():
               exploratory analysis of the imbalanced target and its risk drivers; correlation-based pruning (dropping fico as
               redundant with int.rate), outlier capping and three engineered features; and a Keras/TensorFlow neural network with
               balanced class weights and early stopping. On the untouched test set the model ranks default risk materially better
-              than chance (ROC-AUC 0.66, recall 0.49 at precision 0.24), competitive with a strong linear baseline &mdash; and, unlike
+              than chance (ROC-AUC 0.67, recall 0.53 at precision 0.24), competitive with a strong linear baseline &mdash; and, unlike
               the 84%-accurate majority baseline, it actually finds defaulters. The accompanying notebook, script, metrics and figures
               make every number in this writeup reproducible with a single command (<font face=\"Courier\">python lending_club_analysis.py</font>).""")]
     st += [Spacer(1, 10), HRFlowable(width="100%", thickness=1.2, color=TEAL, spaceAfter=6),
@@ -502,7 +509,7 @@ def build_screenshots():
         "Lending Club Loan Default Prediction &mdash; key outputs at a glance",
         [("Project", "Course-End Project 1 &mdash; Deep Learning with Keras and TensorFlow (Finance)"),
          ("Contents", "Data preview, EDA charts, feature engineering, model summary, training, results and artefacts"),
-         ("Source", "Every chart/table below is generated by lending_club_analysis.py / the executed notebook from data/loan_data.csv")],
+         ("Source", "Every chart/table below is generated by lending_club_analysis.py / the executed notebook from data/loan_data.csv, input.csv and output.csv")],
         kpis=[("9,578", "loans analysed", NAVY), ("19", "final features", TEAL_D),
               (fnum(NN, "roc_auc"), "test ROC-AUC", TEAL_D), (fnum(NN, "recall"), "test recall @0.5", RED)],
     )
@@ -510,7 +517,7 @@ def build_screenshots():
              analysis, feature engineering, model definition, training, evaluation and saved artefacts. Each screenshot is
              captioned with the takeaway it supports; full discussion is in the Writeup PDF and the executed notebook.""", "body")]
     # 1 data preview
-    st += [PageBreak()] + shot_heading("01", "Dataset preview and quality checks", "First rows of loan_data.csv (selected columns) with shape, missing-value and balance checks run in the notebook.")
+    st += [PageBreak()] + shot_heading("01", "Dataset preview and quality checks", "First rows of loan_data.csv (selected columns); input.csv / output.csv are loaded and alignment-checked in the notebook.")
     rows = []
     with open(ROOT / "data" / "loan_data.csv", newline="") as f:
         rdr = _csv.DictReader(f)
@@ -521,9 +528,9 @@ def build_screenshots():
             rows.append([r[c] for c in data_cols])
     st += [styled_table(cols, rows, [80, 132, 58, 74, 46, 62, 59], align_center_from=0),
            Spacer(1, 6),
-           mono_box(["Dataset: 9,578 rows x 14 columns",
+           mono_box(["Imported 3 datasets - loan_data.csv (9578, 14), input.csv (9578, 13), output.csv (9578,) - aligned, target verified",
                      "Missing values per column: (none)   |   Duplicate rows: 0",
-                     "Target: not.fully.paid 1144..." if False else "Target balance:  0 (fully paid) = 8,045  (84.0%)   |   1 (default) = 1,533  (16.0%)"]),
+                     "Target balance:  0 (fully paid) = 8,045  (84.0%)   |   1 (default) = 1,533  (16.0%)"]),
            P("Screenshot 1: Raw data head and automated quality checks (no imputation needed; severe imbalance confirmed).", "caption")]
     st += observe("No missing values or duplicates; the 84/16 imbalance means accuracy alone is misleading &mdash; hence class weights and AUC/F1/recall reporting.")
     st += [Spacer(1, 10), P("Summary statistics (full dataset, selected numeric features)", "h2"),
@@ -610,8 +617,8 @@ def build_screenshots():
                              ("BOX", (0, 0), (0, 0), 0.8, RULE), ("BOX", (1, 0), (1, 0), 0.8, RULE),
                              ("LEFTPADDING", (0, 0), (-1, -1), 8), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
                              ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
-    st += [two, P("Screenshot 8: Confusion matrix (TN 1,144; FP 465; FN 158; TP 149) and ROC curve (AUC 0.660) on the test set.", "caption")]
-    st += observe("Unlike the 84%-accurate majority baseline, the network finds 149 of 307 defaults (recall 0.485) at 24.3% precision &mdash; about 1 in 4 flags is a true default vs a 16% base rate. Validation-tuned threshold 0.53 leaves F1 essentially unchanged (0.323).")
+    st += [two, P("Screenshot 8: Confusion matrix (TN 1,096; FP 513; FN 143; TP 164) and ROC curve (AUC 0.667) on the test set.", "caption")]
+    st += observe("Unlike the 84%-accurate majority baseline, the network finds 164 of 307 defaults (recall 0.534) at 24.2% precision &mdash; about 1 in 4 flags is a true default vs a 16% base rate. Validation-tuned threshold 0.45 lifts recall to 0.635 at 22.6% precision but leaves F1 unchanged (0.334).")
     # 9 permutation
     st += [PageBreak()] + shot_heading("09", "Permutation importance", "Drop in test ROC-AUC when each feature column is shuffled (5 repeats) &mdash; which inputs the trained network actually uses.")
     st += [fig_in_table(FIG / "permutation_importance.png", AVAIL * 0.84),

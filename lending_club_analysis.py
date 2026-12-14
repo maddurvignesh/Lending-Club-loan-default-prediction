@@ -22,10 +22,15 @@ Tasks covered
                              paid, 0 = fully paid), with class weights to
                              handle the ~84/16 class imbalance.
 
+The project brief supplies three datasets, all imported by ``load_data``:
+``loan_data.csv`` (full loan table, used for EDA), ``input.csv`` (feature
+matrix) and ``output.csv`` (target labels ``not.fully.paid``). They are
+validated row by row to describe the same 9,578 loans.
+
 Usage
 -----
     python lending_club_analysis.py
-    python lending_club_analysis.py --data data/loan_data.csv --epochs 100
+    python lending_club_analysis.py --data data/loan_data.csv --input data/input.csv --output data/output.csv --epochs 100
 
 Outputs (outputs/)
     figures/*.png          EDA plots, training curves, confusion matrix, ROC
@@ -81,8 +86,62 @@ sns.set_theme(style="whitegrid", palette="deep")
 # --------------------------------------------------------------------------- #
 # Loading
 # --------------------------------------------------------------------------- #
-def load_data(path):
-    df = pd.read_csv(path)
+def load_data(path, input_path=None, output_path=None):
+    """Import the three datasets required by the brief and validate alignment.
+
+    Parameters
+    ----------
+    path        : loan_data.csv - full loan table (features + target), used for EDA
+    input_path  : input.csv     - feature matrix, one row per loan
+                  (defaults to input.csv next to loan_data.csv)
+    output_path : output.csv    - target labels not.fully.paid, one row per loan
+                  (defaults to output.csv next to loan_data.csv)
+
+    Returns the full loan table assembled from input.csv + output.csv after
+    checking it matches loan_data.csv row by row.
+    """
+    loan_path = Path(path)
+    input_path = Path(input_path) if input_path is not None else loan_path.with_name("input.csv")
+    output_path = Path(output_path) if output_path is not None else loan_path.with_name("output.csv")
+
+    for p in (loan_path, input_path, output_path):
+        if not p.exists():
+            raise FileNotFoundError(
+                f"Required dataset not found: {p} "
+                "(run make_input_output.py to derive input.csv/output.csv from loan_data.csv)"
+            )
+
+    loan_data = pd.read_csv(loan_path)
+    X_input = pd.read_csv(input_path)
+    y_output = pd.read_csv(output_path)
+
+    # 1) all three files must describe the same loans, one row each
+    if not (len(loan_data) == len(X_input) == len(y_output)):
+        raise ValueError(
+            "Dataset row mismatch - loan_data.csv: "
+            f"{len(loan_data)}, input.csv: {len(X_input)}, output.csv: {len(y_output)}"
+        )
+
+    # 2) input.csv must carry every predictor column of loan_data.csv
+    feature_cols = [c for c in loan_data.columns if c != TARGET]
+    missing = [c for c in feature_cols if c not in X_input.columns]
+    if missing:
+        raise ValueError(f"input.csv is missing feature columns: {missing}")
+
+    # 3) output.csv must carry the target, aligned with loan_data.csv
+    target_col = TARGET if TARGET in y_output.columns else y_output.columns[-1]
+    y_output = y_output[target_col].astype(int)
+    if not np.array_equal(y_output.to_numpy(), loan_data[TARGET].to_numpy()):
+        raise ValueError(
+            f"output.csv column '{target_col}' does not match loan_data.csv '{TARGET}' row by row"
+        )
+
+    print(
+        f"Imported 3 datasets - loan_data.csv {loan_data.shape}, "
+        f"input.csv {X_input.shape}, output.csv {y_output.shape} (aligned, target verified)"
+    )
+    # the modelling table is built from the brief's input (features) and output (labels)
+    df = pd.concat([X_input[feature_cols], y_output.rename(TARGET)], axis=1)
     return df
 
 
@@ -489,7 +548,7 @@ def logistic_baseline(X_train, y_train, X_test, y_test):
 # --------------------------------------------------------------------------- #
 # End-to-end pipeline
 # --------------------------------------------------------------------------- #
-def run(data_path, output_dir, max_epochs=100):
+def run(data_path, output_dir, max_epochs=100, input_path=None, output_path=None):
     import tensorflow as tf
     from tensorflow import keras
 
@@ -499,7 +558,7 @@ def run(data_path, output_dir, max_epochs=100):
     fig_dir.mkdir(parents=True, exist_ok=True)
     model_dir.mkdir(parents=True, exist_ok=True)
 
-    df = load_data(data_path)
+    df = load_data(data_path, input_path, output_path)
     print(f"Loaded {df.shape[0]:,} rows x {df.shape[1]} columns from {data_path}")
     print(f"Overall default rate: {df[TARGET].mean():.3f}")
 
@@ -608,10 +667,13 @@ def run(data_path, output_dir, max_epochs=100):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", default=str(Path(__file__).parent / "data" / "loan_data.csv"))
+    parser.add_argument("--input", default=None, help="Feature matrix CSV (default: input.csv next to --data)")
+    parser.add_argument("--output", default=None, help="Target CSV (default: output.csv next to --data)")
     parser.add_argument("--output-dir", default=str(Path(__file__).parent / "outputs"))
     parser.add_argument("--epochs", type=int, default=100, help="Maximum training epochs (early stopping applies)")
     args = parser.parse_args()
-    run(args.data, Path(args.output_dir), max_epochs=args.epochs)
+    run(args.data, Path(args.output_dir), max_epochs=args.epochs,
+        input_path=args.input, output_path=args.output)
 
 
 if __name__ == "__main__":

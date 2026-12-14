@@ -2,38 +2,38 @@
   "keras_model": {
     "at_threshold_0.5": {
       "threshold": 0.5,
-      "accuracy": 0.6748434237995825,
-      "precision": 0.24267100977198697,
-      "recall": 0.48534201954397393,
-      "f1": 0.32356134636264927,
-      "roc_auc": 0.6598368703728821,
+      "accuracy": 0.6576200417536534,
+      "precision": 0.24224519940915806,
+      "recall": 0.5342019543973942,
+      "f1": 0.3333333333333333,
+      "roc_auc": 0.6665519482228426,
       "confusion_matrix": [
         [
-          1144,
-          465
+          1096,
+          513
         ],
         [
-          158,
-          149
+          143,
+          164
         ]
       ]
     },
-    "best_f1_threshold_from_validation": 0.5300000000000001,
+    "best_f1_threshold_from_validation": 0.45000000000000007,
     "at_best_f1_threshold": {
-      "threshold": 0.5300000000000001,
-      "accuracy": 0.7061586638830898,
-      "precision": 0.25572519083969464,
-      "recall": 0.4364820846905538,
-      "f1": 0.32250300842358604,
-      "roc_auc": 0.6598368703728821,
+      "threshold": 0.45000000000000007,
+      "accuracy": 0.593945720250522,
+      "precision": 0.2264808362369338,
+      "recall": 0.6351791530944625,
+      "f1": 0.3339041095890411,
+      "roc_auc": 0.6665519482228426,
       "confusion_matrix": [
         [
-          1219,
-          390
+          943,
+          666
         ],
         [
-          173,
-          134
+          112,
+          195
         ]
       ]
     }
@@ -110,57 +110,57 @@
     "purpose_small_business"
   ],
   "n_features_used": 19,
-  "epochs_trained": 49,
+  "epochs_trained": 47,
   "top_permutation_features": [
     {
-      "feature": "int.rate",
-      "auc_drop_mean": 0.018934414116036892,
-      "auc_drop_std": 0.00520989627911924
+      "feature": "inq.last.6mths",
+      "auc_drop_mean": 0.01876476578205246,
+      "auc_drop_std": 0.0074771978096305845
     },
     {
-      "feature": "inq.last.6mths",
-      "auc_drop_mean": 0.017500501049673645,
-      "auc_drop_std": 0.007249757992242842
+      "feature": "int.rate",
+      "auc_drop_mean": 0.018687634498940175,
+      "auc_drop_std": 0.005884986597117168
     },
     {
       "feature": "credit.policy",
-      "auc_drop_mean": 0.01538698242580907,
-      "auc_drop_std": 0.002323847180398856
-    },
-    {
-      "feature": "log.annual.inc",
-      "auc_drop_mean": 0.012618758894896897,
-      "auc_drop_std": 0.005009097001618344
+      "auc_drop_mean": 0.015746118636416083,
+      "auc_drop_std": 0.0032760969585410365
     },
     {
       "feature": "revol.util",
-      "auc_drop_mean": 0.012063251701038235,
-      "auc_drop_std": 0.007283377093955745
+      "auc_drop_mean": 0.012351127513599213,
+      "auc_drop_std": 0.007883987526694626
     },
     {
-      "feature": "purpose_small_business",
-      "auc_drop_mean": 0.006815895117650394,
-      "auc_drop_std": 0.0024400207118403534
+      "feature": "log.annual.inc",
+      "auc_drop_mean": 0.010010871259588239,
+      "auc_drop_std": 0.0029167913531167673
     },
     {
-      "feature": "pub.rec",
-      "auc_drop_mean": 0.0038326757267244105,
-      "auc_drop_std": 0.002505124617061319
+      "feature": "installment",
+      "auc_drop_mean": 0.006420926263708005,
+      "auc_drop_std": 0.0026086205875347295
     },
     {
       "feature": "purpose_credit_card",
-      "auc_drop_mean": 0.0032306063409606846,
-      "auc_drop_std": 0.0029814147607307964
+      "auc_drop_mean": 0.005617019898251474,
+      "auc_drop_std": 0.0017869935498620476
     },
     {
-      "feature": "log_revol_bal",
-      "auc_drop_mean": 0.0031212864121400673,
-      "auc_drop_std": 0.002383147895811632
+      "feature": "pub.rec",
+      "auc_drop_mean": 0.005459315778712126,
+      "auc_drop_std": 0.0017411844017366227
     },
     {
-      "feature": "purpose_educational",
-      "auc_drop_mean": 0.0010150557835302497,
-      "auc_drop_std": 0.0014634075267155688
+      "feature": "installment_to_income_ratio",
+      "auc_drop_mean": 0.005124675329933592,
+      "auc_drop_std": 0.004603038728812183
+    },
+    {
+      "feature": "purpose_debt_consolidation",
+      "auc_drop_mean": 0.004466326425258571,
+      "auc_drop_std": 0.0016368893506397441
     }
   ]
 }

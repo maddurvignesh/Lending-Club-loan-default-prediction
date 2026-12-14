@@ -67,6 +67,8 @@ md(r"""# Lending Club Loan Default Prediction
 
 md(r"""## 1. Setup and data loading
 
+All **three datasets** required by the brief are imported: `loan_data.csv` (full loan table, used for EDA), `input.csv` (feature matrix) and `output.csv` (target labels `not.fully.paid`). `load_data` validates them row by row (same 9,578 loans, every predictor present, target aligned) before returning the modelling table.
+
 Shared preprocessing/plotting helpers live in `lending_club_analysis.py` (same folder level as this notebook's parent) so the notebook and the standalone script (`python lending_club_analysis.py`) produce identical preprocessing. All data-dependent fitting (correlation pruning, outlier caps, scaling) is done on the **training split only** to avoid leakage.""")
 code(r"""
 import sys
@@ -100,8 +102,10 @@ from lending_club_analysis import (class_weights, eda_summary,
 
 sns.set_theme(style="whitegrid")
 DATA_PATH = PROJECT_ROOT / "data" / "loan_data.csv"
+INPUT_PATH = PROJECT_ROOT / "data" / "input.csv"
+OUTPUT_PATH = PROJECT_ROOT / "data" / "output.csv"
 FIG_DIR = PROJECT_ROOT / "outputs" / "figures"
-df = load_data(DATA_PATH)
+df = load_data(DATA_PATH, INPUT_PATH, OUTPUT_PATH)
 print(f"Dataset: {df.shape[0]:,} rows x {df.shape[1]} columns")
 df.head()
 """)
